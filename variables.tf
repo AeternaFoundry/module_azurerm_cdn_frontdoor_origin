@@ -18,6 +18,11 @@ Optional:
         - private_link_target_id (required)
         - request_message (optional)
         - target_type (optional)
+    - timeouts (block):
+        - create (optional)
+        - delete (optional)
+        - read (optional)
+        - update (optional)
 EOT
 
   type = map(object({
@@ -36,6 +41,12 @@ EOT
       private_link_target_id = string
       request_message        = optional(string)
       target_type            = optional(string)
+    }))
+    timeouts = optional(object({
+      create = optional(string)
+      delete = optional(string)
+      read   = optional(string)
+      update = optional(string)
     }))
   }))
   validation {
