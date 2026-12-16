@@ -52,6 +52,14 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.cdn_frontdoor_origins : (
+        can(regex("^(/[^/]+/[^/]+)+$", v.cdn_frontdoor_origin_group_id))
+      )
+    ])
+    error_message = "must be a valid Azure resource ID"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.cdn_frontdoor_origins : (
         length(v.host_name) > 0
       )
     ])
@@ -84,6 +92,22 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.cdn_frontdoor_origins : (
+        v.private_link == null || (length(trimspace(v.private_link.location)) > 0)
+      )
+    ])
+    error_message = "must not be empty"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.cdn_frontdoor_origins : (
+        v.private_link == null || ((can(regex("^(/[^/]+/[^/]+)+$", v.private_link.private_link_target_id))) || (can(regex("^(/[^/]+/[^/]+)+$", v.private_link.private_link_target_id))) || (can(regex("^(/[^/]+/[^/]+)+$", v.private_link.private_link_target_id))) || (can(regex("^(/[^/]+/[^/]+)+$", v.private_link.private_link_target_id))) || (can(regex("^(/[^/]+/[^/]+)+$", v.private_link.private_link_target_id))) || (can(regex("^(/[^/]+/[^/]+)+$", v.private_link.private_link_target_id))))
+      )
+    ])
+    error_message = "any of: must be a valid Azure resource ID; must be a valid Azure resource ID; must be a valid Azure resource ID; must be a valid Azure resource ID; must be a valid Azure resource ID; must be a valid Azure resource ID"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.cdn_frontdoor_origins : (
         v.private_link == null || (v.private_link.request_message == null || (length(v.private_link.request_message) >= 1 && length(v.private_link.request_message) <= 140))
       )
     ])
@@ -95,7 +119,7 @@ EOT
         v.private_link == null || (v.private_link.target_type == null || (contains(["blob", "blob_secondary", "Gateway", "managedEnvironments", "sites", "web", "web_secondary"], v.private_link.target_type)))
       )
     ])
-    error_message = "must be one of: blob, blob_secondary, Gateway, managedEnvironments, sites, web, web_secondary"
+    error_message = "must be one of: \"blob\", \"blob_secondary\", \"Gateway\", \"managedEnvironments\", \"sites\", \"web\", \"web_secondary\""
   }
   validation {
     condition = alltrue([
@@ -105,6 +129,6 @@ EOT
     ])
     error_message = "must be between 1 and 1000"
   }
-  # Note: 6 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  # Note: 2 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
